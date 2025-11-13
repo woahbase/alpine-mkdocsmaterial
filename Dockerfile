@@ -33,6 +33,7 @@ RUN set -xe \
         mkdocs-meta-descriptions-plugin \
         mkdocs-minify-plugin \
         mkdocs-redirects \
+        tzdata \
     && apk del --purge .build-dependencies \
     && rm -rf /var/cache/apk/* /tmp/* /root/.cache /root/.cargo
 #
