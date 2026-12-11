@@ -23,6 +23,7 @@ RUN set -xe \
         build-base \
         cython \
         python3-dev \
+        zlib-dev \
     && pip3 install --no-cache-dir --upgrade --break-system-packages \
         setuptools \
         wheel \
