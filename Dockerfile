@@ -4,14 +4,18 @@ ARG IMAGEBASE=frommakefile
 #
 FROM ${IMAGEBASE}
 #
+ARG TARGETPLATFORM
+#
 ENV \
-    CRYPTOGRAPHY_DONT_BUILD_RUST=1
+    CRYPTOGRAPHY_DONT_BUILD_RUST=1 \
+    PYTHONDONTWRITEBYTECODE=1
 #
 RUN set -xe \
     && apk add -Uu --no-cache --purge \
     #   ca-certificates \
     #   curl \
         git \
+        jpeg-dev \
         pngquant \
         py3-cairosvg \
         py3-pillow \
@@ -23,9 +27,18 @@ RUN set -xe \
         setuptools \
         wheel \
     && pip3 install -v --no-cache-dir --break-system-packages \
-        mkdocs-material \
+        $(case ${TARGETPLATFORM} in \
+            "linux/arm64" |"linux/arm/v8" | \
+            "linux/armv7l"|"linux/arm/v7" | \
+            "linux/armhf" |"linux/arm/v6" ) \
+            echo "--extra-index-url=https://www.piwheels.org/simple";; \
+        esac) \
+#
+        mkdocs-material[recommended] \
+        mkdocs-material[git] \
+        mkdocs-material[imaging] \
         mkdocs-material-extensions \
-        \
+#
         mkdocs-awesome-pages-plugin \
         mkdocs-git-authors-plugin \
         mkdocs-git-revision-date-localized-plugin \
@@ -33,6 +46,7 @@ RUN set -xe \
         mkdocs-meta-descriptions-plugin \
         mkdocs-minify-plugin \
         mkdocs-redirects \
+#
         tzdata \
     && apk del --purge .build-dependencies \
     && rm -rf /var/cache/apk/* /tmp/* /root/.cache /root/.cargo
